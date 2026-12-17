@@ -3,89 +3,502 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Centro de Servicio - Taller Hyundai</title>
+    <title>Centro de Servicio — Taller Hyundai Coatzacoalcos</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Ubuntu:wght@700&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="pantalla-sistema">
 
-    <!-- PANTALLA DE LOGIN -->
-    <div id="loginOverlay" class="login-screen">
-        <div class="login-box">
-            <div class="login-header">
-                <div class="camera-lens"></div>
-                <div class="status-lights">
-                    <span class="light red"></span><span class="light yellow"></span><span class="light green"></span>
+    <!-- #region 1. PORTAL DE ACCESO (ESTILO PREPIKING) -->
+    <div id="loginOverlay" class="portal-fondo">
+        <main class="portal-caja">
+            <div class="portal-marca">
+                <div class="portal-logo">HYUNDAI</div>
+                <div class="portal-subtitulo">TALLER · PROGRESO DE TRABAJO</div>
+            </div>
+
+            <form id="loginForm" autocomplete="off">
+                <label class="portal-etiqueta" for="loginUser">Perfil de acceso</label>
+                <select id="loginUser" class="portal-campo">
+                    <option value="jefe">Jefe de Taller</option>
+                    <option value="daniel">Técnico · Daniel</option>
+                    <option value="jorge">Técnico · Jorge</option>
+                    <option value="luis">Técnico · Luis</option>
+                </select>
+
+                <label class="portal-etiqueta" for="loginPin">PIN de acceso</label>
+                <div class="portal-clave-fila">
+                    <input type="password" id="loginPin" class="portal-campo" inputmode="numeric" placeholder="••••" autocomplete="off">
+                    <button type="submit" id="btnEntrar" class="btn-oscuro">Entrar</button>
+                </div>
+
+                <div id="loginEstado" class="portal-aviso" role="status" aria-live="polite"></div>
+            </form>
+        </main>
+    </div>
+    <!-- #endregion -->
+
+    <!-- #region 2. INTERFAZ PRINCIPAL DEL TALLER -->
+    <div id="appShell" class="oculto">
+        <!-- Barra lateral retraíble -->
+        <aside class="dock-flotante-izq" id="dockMenu" aria-label="Menú lateral retraíble">
+            <div class="dock-columna">
+                <div class="action-wrap">
+                    <button type="button" class="action activa" data-view="todo">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                        </span>
+                        <span class="action-content" data-content="Vista General"></span>
+                    </button>
+
+                    <button type="button" class="action oculto" id="dockBtnRecepcion" data-view="recepcion">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                        </span>
+                        <span class="dock-badge oculto" id="dockBadgeEspera">0</span>
+                        <span class="action-content" data-content="Recepción"></span>
+                    </button>
+
+                    <button type="button" class="action" data-view="bahias">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        </span>
+                        <span class="dock-badge oculto" id="dockBadgeBahias">0</span>
+                        <span class="action-content" data-content="Trabajando"></span>
+                    </button>
+
+                    <button type="button" class="action" data-view="kpi">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </span>
+                        <span class="action-content" data-content="KPI Terminados"></span>
+                    </button>
+
+                    <button type="button" class="action" data-view="destajo">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </span>
+                        <span class="action-content" data-content="Mi Pago Semanal"></span>
+                    </button>
+
+                    <button type="button" class="action" data-view="juegos">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg>
+                        </span>
+                        <span class="action-content" data-content="Juegos Lepa"></span>
+                    </button>
+
+                    <button type="button" class="action" id="btnMensajesDock">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </span>
+                        <span class="action-content" data-content="Mensajes Lepa"></span>
+                    </button>
+
+                    <button type="button" class="action oculto" id="btnAdminAdicionalesDock">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        </span>
+                        <span class="action-content" data-content="Adicionales"></span>
+                    </button>
+
+                    <button type="button" class="action" id="btnConfigTabla">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        </span>
+                        <span class="action-content" data-content="Zoom"></span>
+                    </button>
+
+                    <button type="button" class="action" id="btnSalirDock">
+                        <span class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </span>
+                        <span class="action-content" data-content="Salir"></span>
+                    </button>
                 </div>
             </div>
-            <div class="login-body">
-                <h2>IDENTIFICACIÓN</h2>
-                <select id="loginUser" class="assign-select">
-                    <option value="jefe">Jefe de Taller</option>
-                    <option value="daniel">Daniel</option>
-                    <option value="jorge">Jorge</option>
-                    <option value="luis">Luis</option>
-                </select>
-                <input type="password" id="loginPin" class="assign-input" placeholder="INGRESA TU PIN" style="margin-top: 15px; text-align:center; letter-spacing: 5px;">
-                <button id="btnEntrar" class="btn-action" style="width: 100%; margin-top: 20px;">ACCEDER AL TALLER</button>
+
+            <div class="dock-flecha-wrap">
+                <button type="button" class="dock-flecha-btn" id="btnToggleDock" title="Ocultar / Mostrar barra">
+                    <div class="button-box">
+                        <span class="button-elem">
+                            <svg viewBox="0 0 46 40" xmlns="http://www.w3.org/2000/svg"><path d="M46 20.038c0-.7-.3-1.5-.8-2.1l-16-17c-1.1-1-3.2-1.4-4.4-.3-1.2 1.1-1.2 3.3 0 4.4l11.3 11.9H3c-1.7 0-3 1.3-3 3s1.3 3 3 3h33.1l-11.3 11.9c-1 1-1.2 3.3 0 4.4 1.2 1.1 3.3.8 4.4-.3l16-17c.5-.5.8-1.1.8-1.9z" transform="rotate(180 23 20)"></path></svg>
+                        </span>
+                        <span class="button-elem">
+                            <svg viewBox="0 0 46 40" xmlns="http://www.w3.org/2000/svg"><path d="M46 20.038c0-.7-.3-1.5-.8-2.1l-16-17c-1.1-1-3.2-1.4-4.4-.3-1.2 1.1-1.2 3.3 0 4.4l11.3 11.9H3c-1.7 0-3 1.3-3 3s1.3 3 3 3h33.1l-11.3 11.9c-1 1-1.2 3.3 0 4.4 1.2 1.1 3.3.8 4.4-.3l16-17c.5-.5.8-1.1.8-1.9z" transform="rotate(180 23 20)"></path></svg>
+                        </span>
+                    </div>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Área principal de trabajo -->
+        <main class="area-trabajo" id="areaTrabajo">
+            <header class="barra-sobre-tabla">
+                <div class="capsula-izq-tabla" role="tablist" aria-label="Vistas del taller">
+                    <button type="button" class="btn-icono-tabla activa" data-view="todo" title="Vista General">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    </button>
+                    <button type="button" class="btn-icono-tabla oculto" id="barBtnRecepcion" data-view="recepcion" title="Recepción · En espera">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                    </button>
+                    <button type="button" class="btn-icono-tabla" data-view="bahias" title="Trabajando · Bahías">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    </button>
+                    <button type="button" class="btn-icono-tabla" data-view="kpi" title="KPI · Terminados">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </button>
+                    <button type="button" class="btn-icono-tabla" data-view="destajo" title="Mi Pago Semanal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </button>
+                    <button type="button" class="btn-icono-tabla" data-view="juegos" title="Juegos con Lepa y Ranking">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg>
+                    </button>
+                    <button type="button" class="btn-icono-tabla" id="btnMensajesBar" title="Mensajería Oficial de Lepa">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </button>
+
+                    <span class="capsula-sep oculto" id="adminSepBar"></span>
+                    <button type="button" class="btn-icono-tabla oculto" id="btnAdminAdicionalesBar" title="Administrar Adicionales">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="17" height="17"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <span class="capsula-sep solo-movil"></span>
+                    <button type="button" class="btn-icono-tabla solo-movil" id="btnConfigTablaBar" title="Ajuste de escala">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                    <button type="button" class="btn-icono-tabla solo-movil" id="btnSalirBar" title="Cerrar Sesión">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+                </div>
+
+                <div class="encabezado-centrado">
+                    <h1 class="titulo-seccion" id="tituloVista">Centro de Servicio · Taller</h1>
+                    <div class="subtitulo-centrado">
+                        <span class="sync-dot" id="syncDot" title="Conectado en tiempo real"></span>
+                        <span id="displayUser">HYUNDAI COATZACOALCOS</span>
+                        <span aria-hidden="true">·</span>
+                        <span id="relojEnVivo">--:--</span>
+                    </div>
+                </div>
+
+                <div class="tira-kpis-der" aria-label="Resumen de unidades">
+                    <span class="kpi-cajita oculto" id="kpiWrapEspera">Espera <strong id="kpiEspera">0</strong></span>
+                    <span class="kpi-cajita">Por aceptar <strong id="kpiAsignados" class="txt-info">0</strong></span>
+                    <span class="kpi-cajita">Trabajando <strong id="kpiTrabajando" class="txt-warn">0</strong></span>
+                    <span class="kpi-cajita">Terminados <strong id="kpiTerminados" class="txt-ok">0</strong></span>
+                </div>
+            </header>
+
+            <div class="dashboard-zonas">
+                <!-- ZONA 1: RECEPCIÓN / PIT STOP -->
+                <section id="zonaJefe" class="tarjeta-panel oculto" data-section="recepcion">
+                    <div class="zona-head">
+                        <div class="zona-head-izq">
+                            <h2 class="zona-titulo">Recepción · Autos en espera</h2>
+                            <span class="count-pill" id="badgeEspera">0</span>
+                        </div>
+                        <div class="zona-head-der">
+                            <div class="filter-pills" id="filtroEsperaPills">
+                                <button type="button" class="filter-pill activo" data-filter-espera="todos">Todos</button>
+                                <button type="button" class="filter-pill" data-filter-espera="rechazado">Devueltos</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="grid-espera" class="taller-grid"></div>
+                </section>
+
+                <!-- ZONA 2: BAHÍAS / TRABAJANDO -->
+                <section id="zonaBahias" class="tarjeta-panel" data-section="bahias">
+                    <div class="zona-head">
+                        <div class="zona-head-izq">
+                            <h2 class="zona-titulo">Bahías · Trabajando</h2>
+                            <span class="count-pill" id="badgeBahias">0</span>
+                        </div>
+                        <div class="zona-head-der">
+                            <div class="filter-pills" id="filtroBahiasEstado">
+                                <button type="button" class="filter-pill activo" data-filter-bahia="todos">Todos</button>
+                                <button type="button" class="filter-pill" data-filter-bahia="asignado">Por aceptar</button>
+                                <button type="button" class="filter-pill" data-filter-bahia="confirmado">En proceso</button>
+                            </div>
+                            <select id="filtroBahiasTecnico" class="ctrl-select oculto" aria-label="Filtrar por técnico">
+                                <option value="">Todos los técnicos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="grid-bahias" class="taller-grid"></div>
+                </section>
+
+                <!-- ZONA 3: TRABAJOS TERMINADOS (KPI) -->
+                <section id="zonaTerminados" class="tarjeta-panel tabla-zoom" data-section="kpi">
+                    <div class="zona-head">
+                        <div class="zona-head-izq">
+                            <h2 class="zona-titulo">KPI · Trabajos terminados</h2>
+                            <span class="count-pill" id="badgeTerminados">0</span>
+                        </div>
+                        <div class="zona-head-der">
+                            <select id="kpiTechFilter" class="ctrl-select oculto" aria-label="Filtrar KPI por técnico">
+                                <option value="">Todos los técnicos</option>
+                            </select>
+                            <input type="search" id="kpiSearch" class="search-input" placeholder="Buscar placa, folio, cliente o técnico...">
+                        </div>
+                    </div>
+
+                    <div class="tabla-scroll">
+                        <table class="kpi-table">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Placas</th>
+                                    <th>Vehículo / Cliente</th>
+                                    <th>Categoría Taller</th>
+                                    <th>Adicionales</th>
+                                    <th>Técnico</th>
+                                    <th>Tiempos</th>
+                                    <th>Estado / Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-terminados"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ZONA 4: PAGO SEMANAL ESTIMADO (SOLO MANTENIMIENTOS FACTURADOS) -->
+                <section id="zonaDestajo" class="tarjeta-panel tabla-zoom oculto" data-section="destajo">
+                    <div class="zona-head">
+                        <div class="zona-head-izq">
+                            <h2 class="zona-titulo" id="destajoTitulo">Mi Pago Semanal</h2>
+                            <span class="status-pill espera" id="destajoEstadoCorte">Corte en curso</span>
+                        </div>
+                        <div class="zona-head-der">
+                            <select id="destajoSemanaSelect" class="ctrl-select" aria-label="Seleccionar corte semanal"></select>
+                            <select id="destajoTechFilter" class="ctrl-select oculto" aria-label="Filtrar destajo por técnico">
+                                <option value="">Todos los técnicos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="destajo-meta-bar" id="destajoMetaBar">
+                        <span id="destajoPagoInfo">Corte Viernes a Jueves · Pago sábado siguiente</span>
+                        <span id="destajoSyncInfo" class="destajo-sync-txt">Sincronizando...</span>
+                    </div>
+
+                    <div class="destajo-kpis-grid destajo-kpis-simple">
+                        <div class="destajo-kpi-card kpi-ok">
+                            <div class="destajo-kpi-lbl">Estimado a Cobrar</div>
+                            <div class="destajo-kpi-val" id="destajoMontoTotal">$0.00</div>
+                            <div class="destajo-kpi-sub" id="destajoMontoSub">Fecha de pago: -</div>
+                        </div>
+                        <div class="destajo-kpi-card kpi-info">
+                            <div class="destajo-kpi-lbl">Mantenimientos Facturados</div>
+                            <div class="destajo-kpi-val" id="destajoMantFact">0</div>
+                            <div class="destajo-kpi-sub" id="destajoDesgloseMo">MO Mant: $0 · MO Rep: $0</div>
+                        </div>
+                    </div>
+
+                    <!-- Vista tarjetas móviles (celular / tablet) -->
+                    <div id="destajoMobileCards" class="destajo-mobile-cards"></div>
+
+                    <!-- Vista tabla (escritorio) -->
+                    <div id="destajoDesktopTable" class="tabla-scroll destajo-desktop-only">
+                        <table class="kpi-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha Fact.</th>
+                                    <th>Orden / Factura</th>
+                                    <th>Placas</th>
+                                    <th>Vehículo / Cliente</th>
+                                    <th>Servicio</th>
+                                    <th class="col-destajo-tec">Técnico</th>
+                                    <th class="num-col">MO Mant.</th>
+                                    <th class="num-col">MO Rep./Adic.</th>
+                                    <th class="num-col">Total Est.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-destajo-facturados"></tbody>
+                        </table>
+                    </div>
+
+                    <p class="destajo-footnote">
+                        <strong>Nota:</strong> Estimado calculado con el <em>costo de Mano de Obra</em> (Mantenimiento + Reparación) de las facturas de mantenimiento. Corte de viernes a jueves, pago el sábado de la semana siguiente.
+                    </p>
+                </section>
+
+                <!-- ZONA 5: JUEGOS RETRO CON LEPA (ESTILO POU + RANKING) -->
+                <section id="zonaJuegos" class="tarjeta-panel oculto" data-section="juegos">
+                    <div class="zona-head">
+                        <div class="zona-head-izq">
+                            <h2 class="zona-titulo">Juegos con Lepa</h2>
+                            <span class="status-pill terminado" id="juegosBestBadge">Tu récord: 0</span>
+                        </div>
+                        <div class="zona-head-der">
+                            <div class="filter-pills" id="juegosSelector">
+                                <button type="button" class="filter-pill activo" data-juego="drop">Lepa Drop</button>
+                                <button type="button" class="filter-pill" data-juego="jump">Lepa Jump</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="juegos-layout">
+                        <div class="juego-stage-card">
+                            <div class="juego-hud">
+                                <div class="juego-hud-stat">
+                                    <span class="meta-label">Puntos</span>
+                                    <strong id="juegoPuntos">0</strong>
+                                </div>
+                                <div class="juego-hud-stat">
+                                    <span class="meta-label">Vidas / Nivel</span>
+                                    <strong id="juegoVidas">❤️❤️❤️</strong>
+                                </div>
+                                <div class="juego-hud-stat">
+                                    <span class="meta-label">Récord</span>
+                                    <strong id="juegoRecordUser">0</strong>
+                                </div>
+                            </div>
+
+                            <div class="juego-canvas-wrap">
+                                <canvas id="lepaGameCanvas" width="420" height="480"></canvas>
+                                <div class="juego-overlay" id="juegoOverlay">
+                                    <h3 id="juegoOverlayTitulo">Lepa Drop</h3>
+                                    <p id="juegoOverlayDesc">Desliza el dedo (o flechas ← →) para mover a Lepa, atrapa premios y esquiva bombas.</p>
+                                    <div id="juegoOverlayScore" class="juego-overlay-score oculto"></div>
+                                    <button type="button" class="btn-oscuro" id="btnIniciarJuego">Jugar ahora</button>
+                                </div>
+                            </div>
+
+                            <div class="juego-controles-hint" id="juegoHint">
+                                Celular/Tablet: arrastra o toca la pantalla · PC: flechas ← → o Espacio
+                            </div>
+                        </div>
+
+                        <aside class="juego-ranking-card">
+                            <div class="ranking-head">
+                                <h3 id="rankingTitulo">Ranking · Lepa Drop</h3>
+                                <span class="count-pill" id="rankingTotalJugadores">En vivo</span>
+                            </div>
+                            <div id="rankingLista" class="ranking-lista"></div>
+
+                            <div class="ranking-global-box">
+                                <div class="lepa-label-mini">Campeón Combinado (Drop + Jump)</div>
+                                <div id="rankingCombinado" class="ranking-combinado-lista"></div>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Panel flotante de Zoom (igual a Prepiking) -->
+        <div class="config-panel oculto" id="configPanel">
+            <div class="config-head">
+                <strong>Ajuste de Escala</strong>
+                <button type="button" id="configCerrar" class="btn-cerrar-x" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="config-zoom-row">
+                <button type="button" class="btn-pildora btn-zoom-step" id="btnZoomOut">−</button>
+                <span id="zoomLevel" class="zoom-level-txt">100%</span>
+                <button type="button" class="btn-pildora btn-zoom-step" id="btnZoomIn">+</button>
+            </div>
+            <button type="button" class="btn-pildora btn-zoom-reset" id="btnZoomReset">Restablecer (100%)</button>
+        </div>
+    </div>
+    <!-- #endregion -->
+
+    <!-- #region 3. MODALES PROPIOS (ASIGNAR, ADICIONALES ADMIN, CONFIRMACIÓN) -->
+    <!-- Modal Asignar a Bahía -->
+    <div id="modalAsignar" class="fondo-modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalAsignar">
+        <div class="caja-modal modal-asignar">
+            <div class="modal-head">
+                <div>
+                    <h3 id="tituloModalAsignar">Asignar unidad a bahía</h3>
+                    <p id="asigResumenVehiculo" class="modal-sub"></p>
+                </div>
+                <button type="button" class="btn-cerrar-x" id="btnCerrarAsignar" aria-label="Cerrar">✕</button>
+            </div>
+
+            <div id="asigDetalleBox" class="asig-detalle-box"></div>
+
+            <form id="formAsignar" autocomplete="off">
+                <div class="form-grid-2">
+                    <div>
+                        <label class="portal-etiqueta" for="asigCategoria">Categoría de trabajo *</label>
+                        <select id="asigCategoria" class="portal-campo">
+                            <option value="">Selecciona categoría...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="portal-etiqueta" for="asigTecnico">Asignar a técnico *</label>
+                        <select id="asigTecnico" class="portal-campo">
+                            <option value="">Selecciona técnico...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="portal-etiqueta">Trabajos adicionales</label>
+                <div id="asigAdicionalesGrid" class="chips-adicionales"></div>
+
+                <div class="form-grid-2">
+                    <div>
+                        <label class="portal-etiqueta" for="asigDiagAdi">Diagnóstico adicional</label>
+                        <input type="text" id="asigDiagAdi" class="portal-campo" placeholder="Ej. Ruido en suspensión delantera">
+                    </div>
+                    <div>
+                        <label class="portal-etiqueta" for="asigNotas">Líneas extra / Notas</label>
+                        <input type="text" id="asigNotas" class="portal-campo" placeholder="Indicaciones para el técnico (opcional)">
+                    </div>
+                </div>
+
+                <div id="asigError" class="portal-aviso error"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btnCancelarAsignar" class="btn-pildora">Cancelar</button>
+                    <button type="submit" id="btnConfirmarAsignar" class="btn-oscuro">Asignar a Bahía</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Administración de Adicionales (SuperAdmin 2099) -->
+    <div id="modalAdicionales" class="fondo-modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalAdicionales">
+        <div class="caja-modal">
+            <div class="modal-head">
+                <div>
+                    <h3 id="tituloModalAdicionales">Catálogo de Adicionales</h3>
+                    <p class="modal-sub">Administra las opciones rápidas que aparecen al asignar una unidad.</p>
+                </div>
+                <button type="button" class="btn-cerrar-x" id="btnCerrarAdicionales" aria-label="Cerrar">✕</button>
+            </div>
+
+            <form id="formNuevoAdicional" class="adicional-add-row" autocomplete="off">
+                <input type="text" id="inputNuevoAdicional" class="portal-campo" placeholder="Ej. Alineación y Balanceo">
+                <button type="submit" class="btn-oscuro" id="btnGuardarAdicional">Agregar</button>
+            </form>
+            <div id="adicionalError" class="portal-aviso"></div>
+
+            <div id="listaAdicionalesAdmin" class="adicionales-admin-list"></div>
+
+            <div class="modal-actions">
+                <button type="button" id="btnListoAdicionales" class="btn-pildora">Cerrar</button>
             </div>
         </div>
     </div>
 
-    <!-- CABECERA DEL DASHBOARD -->
-    <header class="main-header">
-        <div class="logo-area">
-            <h1>CENTRO DE SERVICIO</h1>
-            <p>HYUNDAI COATZA</p>
+    <!-- Modal de Confirmación (Estilo noshow-card de Prepiking) -->
+    <div id="modalConfirm" class="fondo-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitulo">
+        <div class="confirm-card">
+            <div class="confirm-header">
+                <span class="confirm-icon" id="confirmIcon"></span>
+                <span class="confirm-title" id="confirmTitulo">Confirmar acción</span>
+            </div>
+            <p class="confirm-message" id="confirmMensaje"></p>
+            <div class="confirm-actions">
+                <button type="button" class="confirm-btn-ok" id="btnConfirmOk">Confirmar</button>
+                <button type="button" class="confirm-btn-cancel" id="btnConfirmCancel">Cancelar</button>
+            </div>
         </div>
-        
-        <div class="header-controls">
-            <!-- Controles Exclusivos Admin 2099 -->
-            <div id="adminControlsTaller" class="admin-panel" style="display:none;">
-                <button id="btnAddAdicional" class="btn-action btn-blue">+ ADICIONAL</button>
-                <button id="btnDelAdicional" class="btn-action btn-orange">- QUITAR ADICIONAL</button>
-            </div>
-            
-            <span id="displayUser" class="user-badge"></span>
-            <button id="btnSalir" class="btn-action btn-red">SALIR</button>
-        </div>
-    </header>
-
-    <!-- ZONAS DE TRABAJO -->
-    <div class="dashboard">
-        <!-- ZONA 1: PIT STOP -->
-        <section id="zonaJefe" class="zone-box" style="display:none;">
-            <h2 class="section-title text-red">📥 RECEPCIÓN - AUTOS EN ESPERA</h2>
-            <div id="grid-espera" class="car-grid"></div>
-        </section>
-
-        <!-- ZONA 2: BAHÍAS -->
-        <section id="zonaBahias" class="zone-box" style="display:none;">
-            <h2 class="section-title text-blue">⚙️ TRABAJANDO</h2>
-            <div id="grid-bahias" class="car-grid"></div>
-        </section>
-
-        <!-- ZONA 3: TRABAJOS REALIZADOS (KPI) -->
-        <section id="zonaTerminados" class="zone-box kpi-box" style="display:none;">
-            <div class="kpi-header">
-                <h2 class="section-title text-green" style="margin:0;">🏆 KPI</h2>
-                <input type="text" id="kpiSearch" placeholder="🔍 Buscar técnico, placa, folio..." class="search-input">
-            </div>
-            
-            <div class="table-responsive">
-                <table class="kpi-table">
-                    <thead>
-                        <tr>
-                            <th>Folio</th><th>Placas</th><th>Vehículo</th>
-                            <th>Categoría Taller</th><th>Adicionales</th>
-                            <th>Técnico</th><th>Tiempos</th><th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-terminados"></tbody>
-                </table>
-            </div>
-        </section>
     </div>
+
+    <!-- Toast de notificaciones -->
+    <div id="tallerToast" class="taller-toast" role="status" aria-live="polite"></div>
+    <!-- #endregion -->
 
     <script type="module" src="script.js"></script>
 </body>
